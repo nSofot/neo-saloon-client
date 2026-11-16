@@ -1,10 +1,18 @@
+import { MediaType, ProductStatus } from "@/app/generated/prisma/enums";
 import prisma from "@/lib/prisma";
 import z from "zod";
 
-const ProductsStatusEnum = z.enum(["ACTIVE", "INACTIVE","DELETED"]);
-const MediaTypeEnum = z.enum(["IMAGE", "VIDEO"]);
+const ProductsStatusEnum = z.enum(ProductStatus);
+const MediaTypeEnum = z.enum(MediaType);
 
-export const productCreationRequestSchema = z.object({
+export const MediaArraySchema = z.array(
+    z.object({
+        url: z.url(),
+        type: MediaTypeEnum
+    })
+);
+
+const productCreationRequestSchema = z.object({
     sku: z.string().max(50),
     name: z.string().max(100),
     altNames: z.array(z.string().max(100)).optional(),
@@ -15,11 +23,8 @@ export const productCreationRequestSchema = z.object({
     comparePrice: z.number().min(0).optional(),
     brand: z.string().max(100).optional(),
     model: z.string().max(100).optional(),
-    media: z.array(z.object({
-        url: z.url(),
-        type: MediaTypeEnum
-    }))
-})
+    media: MediaArraySchema
+});
 
 export default productCreationRequestSchema;
 
