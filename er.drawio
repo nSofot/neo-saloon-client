@@ -1,0 +1,129 @@
+
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="prisma-er" name="Database ER Diagram">
+    <mxGraphModel dx="2200" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- USER -->
+        <mxCell id="User" value="&lt;b&gt;USER&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;email : String (UNIQUE)&lt;br/&gt;phone : String? (UNIQUE)&lt;br/&gt;firstName : String&lt;br/&gt;lastName : String&lt;br/&gt;password : String&lt;br/&gt;role : String&lt;br/&gt;status : String&lt;br/&gt;createdAt : DateTime&lt;br/&gt;lastLogin : DateTime?&lt;br/&gt;privileges : String[]&lt;br/&gt;profileImage : String" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="250" height="310" as="geometry"/>
+        </mxCell>
+
+        <!-- PRODUCT -->
+        <mxCell id="Product" value="&lt;b&gt;PRODUCT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;sku : String (UNIQUE)&lt;br/&gt;name : String&lt;br/&gt;altNames : String[]&lt;br/&gt;description : String&lt;br/&gt;stock : Int&lt;br/&gt;status : ProductStatus&lt;br/&gt;price : Float&lt;br/&gt;compareAt : Float?&lt;br/&gt;brand : String?&lt;br/&gt;model : String?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="40" width="240" height="260" as="geometry"/>
+        </mxCell>
+
+        <!-- MEDIA -->
+        <mxCell id="Media" value="&lt;b&gt;MEDIA&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;url : String&lt;br/&gt;type : MediaType&lt;br/&gt;productId : String? (FK)&lt;br/&gt;serviceId : String? (FK)&lt;br/&gt;variantId : String? (FK)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="40" width="240" height="190" as="geometry"/>
+        </mxCell>
+
+        <!-- SERVICE -->
+        <mxCell id="Service" value="&lt;b&gt;SERVICE&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;name : String&lt;br/&gt;description : String&lt;br/&gt;price : Decimal&lt;br/&gt;estimatedTimeInMinutes : Int&lt;br/&gt;categories : ServiceCategory[]&lt;br/&gt;status : ServiceStatus&lt;br/&gt;priorConsultationRequired : Boolean" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="40" width="260" height="230" as="geometry"/>
+        </mxCell>
+
+        <!-- VARIANT -->
+        <mxCell id="Variant" value="&lt;b&gt;VARIANT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;name : String&lt;br/&gt;priorConsultationRequired : Boolean&lt;br/&gt;price : Decimal&lt;br/&gt;serviceId : String (FK)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="40" width="250" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- ORDER -->
+        <mxCell id="Order" value="&lt;b&gt;ORDER&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : Int (AUTO)&lt;br/&gt;date : DateTime&lt;br/&gt;deliveredStatus : OrderDeliveryStatus&lt;br/&gt;placedByUserId : String (FK)&lt;br/&gt;totalAmount : Decimal&lt;br/&gt;notes : String?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="260" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- ORDER ITEM -->
+        <mxCell id="OrderItem" value="&lt;b&gt;ORDER ITEM&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;orderId : Int (FK)&lt;br/&gt;productId : String (FK)&lt;br/&gt;name : String&lt;br/&gt;price : Decimal&lt;br/&gt;compareAt : Decimal?&lt;br/&gt;quantity : Int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="440" width="250" height="200" as="geometry"/>
+        </mxCell>
+
+        <!-- ORDER ADJUSTMENT -->
+        <mxCell id="OrderAdjustment" value="&lt;b&gt;ORDER TOTAL ADJUSTMENT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;orderId : Int (FK)&lt;br/&gt;description : String&lt;br/&gt;amount : Decimal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="440" width="250" height="150" as="geometry"/>
+        </mxCell>
+
+        <!-- PAYMENT -->
+        <mxCell id="Payment" value="&lt;b&gt;PAYMENT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;number : Int (UNIQUE)&lt;br/&gt;amount : Decimal&lt;br/&gt;orderId : Int? (FK, UNIQUE)&lt;br/&gt;appointmentId : Int? (FK, UNIQUE)&lt;br/&gt;reference : String? (UNIQUE)&lt;br/&gt;status : PaymentStatus&lt;br/&gt;paidByUserId : String? (FK)&lt;br/&gt;reviewedByUserId : String? (FK)&lt;br/&gt;method : PaymentMethod&lt;br/&gt;fee : Decimal&lt;br/&gt;createdAt : DateTime&lt;br/&gt;receivedAt : DateTime?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="390" width="290" height="320" as="geometry"/>
+        </mxCell>
+
+        <!-- APPOINTMENT -->
+        <mxCell id="Appointment" value="&lt;b&gt;APPOINTMENT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : Int (AUTO)&lt;br/&gt;placedOn : DateTime&lt;br/&gt;status : AppointmentStatus&lt;br/&gt;paymentId : String? (UNIQUE)&lt;br/&gt;placedByUserId : String (FK)&lt;br/&gt;assignedToUserId : String (FK)&lt;br/&gt;doneByUserId : String? (FK)&lt;br/&gt;startTime : DateTime&lt;br/&gt;endTime : DateTime&lt;br/&gt;totalAmount : Decimal&lt;br/&gt;notes : String?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="390" width="280" height="280" as="geometry"/>
+        </mxCell>
+
+        <!-- APPOINTMENT SERVICE -->
+        <mxCell id="AppointmentService" value="&lt;b&gt;APPOINTMENT SERVICE&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;appointmentId : Int (FK)&lt;br/&gt;serviceId : String&lt;br/&gt;price : Decimal&lt;br/&gt;name : String" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="390" width="250" height="160" as="geometry"/>
+        </mxCell>
+
+        <!-- APPOINTMENT ADJUSTMENT -->
+        <mxCell id="AppointmentAdjustment" value="&lt;b&gt;APPOINTMENT TOTAL ADJUSTMENT&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;appointmentId : Int (FK)&lt;br/&gt;description : String" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="590" width="260" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- LEAVE -->
+        <mxCell id="Leave" value="&lt;b&gt;LEAVE&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;userId : String (FK)&lt;br/&gt;approverId : String? (FK)&lt;br/&gt;startDate : DateTime&lt;br/&gt;endDate : DateTime&lt;br/&gt;reason : String&lt;br/&gt;leaveStatus : LeaveStatus" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="760" width="260" height="200" as="geometry"/>
+        </mxCell>
+
+        <!-- HOLIDAY -->
+        <mxCell id="Holiday" value="&lt;b&gt;HOLIDAY&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;name : String&lt;br/&gt;date : DateTime" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="370" y="760" width="220" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- EMAIL OTP -->
+        <mxCell id="EmailOTP" value="&lt;b&gt;EMAIL OTP&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;userId : String (FK)&lt;br/&gt;email : String&lt;br/&gt;otp : String&lt;br/&gt;isUsed : Boolean&lt;br/&gt;expiresAt : DateTime&lt;br/&gt;type : OTPType" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="760" width="250" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- CART -->
+        <mxCell id="Cart" value="&lt;b&gt;CART&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;userId : String? (FK, UNIQUE)&lt;br/&gt;lastUpdated : DateTime&lt;br/&gt;notes : String?" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="800" width="240" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- CART ITEM -->
+        <mxCell id="CartItem" value="&lt;b&gt;CART ITEM&lt;/b&gt;&lt;hr/&gt;&lt;u&gt;PK&lt;/u&gt; id : String&lt;br/&gt;cartId : String (FK)&lt;br/&gt;productId : String&lt;br/&gt;name : String&lt;br/&gt;price : Decimal&lt;br/&gt;compareAt : Decimal?&lt;br/&gt;quantity : Int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;verticalAlign=top;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="800" width="250" height="200" as="geometry"/>
+        </mxCell>
+
+        <!-- USER RELATIONSHIPS -->
+        <mxCell id="r1" value="places 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;strokeWidth=1.5;" edge="1" parent="1" source="User" target="Order"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r2" value="places 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;strokeWidth=1.5;" edge="1" parent="1" source="User" target="Appointment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r3" value="assigned to 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="User" target="Appointment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r4" value="done by 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;strokeWidth=1.5;dashed=1;" edge="1" parent="1" source="User" target="Appointment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r5" value="makes 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="User" target="Payment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r6" value="reviews 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;dashed=1;" edge="1" parent="1" source="User" target="Payment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r7" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="User" target="Leave"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r8" value="approves 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;dashed=1;" edge="1" parent="1" source="User" target="Leave"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r9" value="receives 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="User" target="EmailOTP"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r10" value="owns 0:1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToOne;endFill=0;" edge="1" parent="1" source="User" target="Cart"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- PRODUCT RELATIONSHIPS -->
+        <mxCell id="r11" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Product" target="Media"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r12" value="contains 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Product" target="OrderItem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r13" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Order" target="OrderItem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r14" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Order" target="OrderAdjustment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r15" value="has 0:1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToOne;endFill=0;" edge="1" parent="1" source="Order" target="Payment"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- SERVICE RELATIONSHIPS -->
+        <mxCell id="r16" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Service" target="Variant"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r17" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Service" target="Media"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r18" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Variant" target="Media"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- APPOINTMENT RELATIONSHIPS -->
+        <mxCell id="r19" value="contains 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Appointment" target="AppointmentService"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r20" value="has 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Appointment" target="AppointmentAdjustment"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r21" value="has 0:1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToOne;endFill=0;" edge="1" parent="1" source="Appointment" target="Payment"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- CART RELATIONSHIPS -->
+        <mxCell id="r22" value="contains 1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;endFill=0;" edge="1" parent="1" source="Cart" target="CartItem"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
