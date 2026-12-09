@@ -2,6 +2,7 @@
 import prisma from "@/lib/prisma";
 import { OrderCreationRequest } from "@/types/dto/orderCreationRequest";
 import { Prisma, ProductStatus } from "@/app/generated/prisma/client";
+import { throws } from "assert";
 
 class OrderError extends Error {
     constructor(
@@ -13,10 +14,10 @@ class OrderError extends Error {
     }
 }
 
-export async function createOrder(
+export async function createOrder (
     orderInfo: OrderCreationRequest,
     userId?: string
-) {
+)  {
     return await prisma.$transaction(
         async (tx) => {
             if (userId) {

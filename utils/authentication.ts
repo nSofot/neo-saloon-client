@@ -2,44 +2,47 @@ import { NextRequest } from "next/server";
 import * as jose from "jose";
 import { RequestUserType } from "@/types/requestUser";
 
-export async function getUser(request : NextRequest) : Promise<RequestUserType | null> {
+export async function getUser(request : NextRequest) : Promise<RequestUserType | null>{
 
-    const loginToken = request.cookies.get("login-token")?.value;
+    const loginToken = request.cookies.get("login-token")?.value
+    
+    const secretText = process.env.JOSE_SECRET || "TemporySecret8929%"
 
-    const secretText = process.env.JOSE_SECRET;
-    const secret = new TextEncoder().encode(secretText);
+    const secret = new TextEncoder().encode(secretText)
 
-    try {
+    try{
+
         const tokenData = await jose.jwtVerify(
-            loginToken || "",
+            loginToken||"",
             secret
-        );
+        )
 
-        const user = tokenData.payload as unknown as RequestUserType;
+        const user = tokenData.payload as unknown as RequestUserType
 
-        return user;
+        return user
 
-    } catch {
-        return null;
+    }catch{
+
+        return null
+
     }
 }
 
-export async function isPrivileged(request : NextRequest, privilege : string) : Promise<boolean> {
+export async function isPrivileged(request : NextRequest , privilege : string) : Promise<boolean>{
 
-    const user: RequestUserType | null = await getUser(request);
+    const user:RequestUserType | null = await getUser(request)
 
-    if(!user || user == null){
-        return false;
+    if(user == null){
+        return false
     }
 
     if(user.privileges.includes("*")){
-        return true;
-    }
-    
-    if(user.privileges.includes(privilege)){
-        return true;
-    }else{
-        return false;
+        return true
     }
 
+    if(user.privileges.includes(privilege)){
+        return true
+    }else{
+        return false
+    }
 }

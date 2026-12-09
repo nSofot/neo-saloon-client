@@ -134,6 +134,8 @@ model OrderTotalAdjustment{
   order Order @relation(fields: [orderId], references: [id])
 }
 
+
+
 enum PaymentStatus {
   PENDING
   COMPLETED
@@ -185,9 +187,8 @@ enum ServiceCategory{
 enum ServiceStatus{
   ACTIVE
   INACTIVE
-  DISCONTINUED
+  DELETED
 }
-
 model Service{
   id String @id @default(uuid())
   name String
@@ -254,7 +255,11 @@ model AppointmentTotalAdjustment{
 
   appointment Appointment @relation(fields: [appointmentId], references: [id])
   
+
 }
+
+
+
 
 model AppointmentService{
 
@@ -274,7 +279,6 @@ enum LeaveStatus{
   REJECTED
   CANCELLED
 }
-
 model Leave{
 
   id String @id @default(uuid())
@@ -303,7 +307,6 @@ enum OTPType{
   EMAIL_VERIFICATION
   ORDER_CONFIRMATION
 }
-
 model emailOTP{
 
   id String @id @default(uuid())

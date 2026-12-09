@@ -1,12 +1,12 @@
 import z from "zod";
 
-const UserSelfUpdateRequestSchema = z.object(
+const UserUpdateByAdminRequestSchema = z.object(
     {
-        id: z.never().optional(),
-        password: z.never().optional(),
+        id : z.never().optional(),
+        password : z.never().optional(),
     }
-);
+)
 
-export type UserSelfUpdateRequest = z.infer<typeof UserSelfUpdateRequestSchema>;
+export type UserUpdateByAdminRequest = z.infer<typeof UserUpdateByAdminRequestSchema>
 
-export { UserSelfUpdateRequestSchema };
+export {UserUpdateByAdminRequestSchema}

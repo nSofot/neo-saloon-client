@@ -1,29 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isPrivileged } from "@/utils/authentication";
-import productCreationRequestSchema, { MediaArraySchema } from "@/types/dto/productCreationRequest";
+import ProductCreationRequestSchema, { MediaArraySchema } from "@/types/dto/ProductCreationRequest";
 import z from "zod";
 import prisma from "@/lib/prisma";
 import getPaginationInfo from "@/utils/pageInfoRetrieval";
 import { ProductStatus } from "@/app/generated/prisma/enums";
-import productUpdateRequestSchema from "@/types/dto/productUpdateRequest";
+import ProductUpdateRequestSchema from "@/types/dto/ProductUpdateRequest";
 
-export async function GET(request : NextRequest) {
+export async function GET(request : NextRequest){
 
-    const params = getPaginationInfo(request);
+    const params = getPaginationInfo(request)
 
-    const isHasPrivilege = await isPrivileged(request, "products:read");
+    const hasPrivilege = await isPrivileged(request , "products:read")
 
-    if (isHasPrivilege) {
-        //All product except DELETED
-        const totalProducts = await prisma.product.count({
-            where : {
-                NOT : {
-                    status : ProductStatus.DELETED
+    if(hasPrivilege){
+        //All products except DELETED
+        const totalProducts = await prisma.product.count(
+            {
+                where : {
+                    NOT : {
+                        status : ProductStatus.DELETED
+                    }
                 }
             }
-        });
+        )
 
-        const totalPages = Math.ceil(totalProducts / params.pageSize);
+        const totalPages = Math.ceil( totalProducts / params.pageSize )
 
         const products = await prisma.product.findMany({
             skip : (params.pageNumber - 1) * params.pageSize,
@@ -36,7 +38,7 @@ export async function GET(request : NextRequest) {
                     status : ProductStatus.DELETED
                 }
             }
-        });
+        })
 
         return NextResponse.json(
             {
@@ -48,22 +50,18 @@ export async function GET(request : NextRequest) {
                     totalPages : totalPages,
                     totalCount : totalProducts
                 }
-            },
-            {
-                status : 200
             }
-        );
-    } else {
-        //Active products
+        )
+    }else{
+
         const totalProducts = await prisma.product.count(
             {
                 where : {
                     status : ProductStatus.ACTIVE
                 }
             }
-        );
-
-        const totalPages = Math.ceil(totalProducts / params.pageSize);
+        )
+        const totalPages = Math.ceil( totalProducts / params.pageSize )
 
         const products = await prisma.product.findMany({
             skip : (params.pageNumber - 1) * params.pageSize,
@@ -74,7 +72,7 @@ export async function GET(request : NextRequest) {
             where : {
                 status : ProductStatus.ACTIVE
             }
-        });
+        })
 
         return NextResponse.json(
             {
@@ -86,24 +84,23 @@ export async function GET(request : NextRequest) {
                     totalPages : totalPages,
                     totalCount : totalProducts
                 }
-            },
-            {
-                status : 200
             }
-        );
+        )
     }
 }
 
-export async function POST(request : NextRequest) {
+export async function POST(request : NextRequest){
 
-    const isHasPrivilege = await isPrivileged(request, "products:add");
+    const hasPrivilege = await isPrivileged(request , "products:add")
 
-    if (isHasPrivilege) {
+    if(hasPrivilege){
+
 
         try{
 
-            const body = await request.json();
-            const parsedBody = productCreationRequestSchema.parse(body);
+            const body = await request.json()
+
+            const parsedBody = ProductCreationRequestSchema.parse(body)
 
             await prisma.product.create(
                 {
@@ -115,7 +112,7 @@ export async function POST(request : NextRequest) {
                         stock : parsedBody.stock,
                         status : parsedBody.status,
                         price : parsedBody.price,
-                        comparePrice : parsedBody.comparePrice,
+                        compareAt : parsedBody.compareAt,
                         brand : parsedBody.brand,
                         model : parsedBody.model,
                         media : {
@@ -123,174 +120,220 @@ export async function POST(request : NextRequest) {
                         }
                     }
                 }
-            );
+            )
 
             return NextResponse.json(
-                { message: "Product created successfully" }, 
-                { status: 201 }
-            );
+                {
+                    message : "Product created successfully"
+                },
+                {
+                    status : 201
+                }
+            )
+
             
-        }catch (error) {
-            
-            if (error instanceof z.ZodError) {
+        }catch(error){
+
+            if(error instanceof z.ZodError){
+
                 return NextResponse.json(
-                    { message: error.issues[0].message ?? "Invalid input" }, 
-                    { status: 400 }
-                );
+                    {
+                        message : error.issues[0]?.message ?? "Invalid input",
+                    },
+                    {
+                        status : 400
+                    }
+                )
+
             }
 
-            return NextResponse.json(
-                { message: "internal server error" }, 
-                { status: 500 }
-            );
-        }
+            return NextResponse.json({
+                message : "Internal server error",
+            },
+            {
+                status : 500
+            })
+        }        
 
-    }else {
-        return NextResponse.json({ message: "You do not have the privilege to add products." }, { status: 403 });
+
+        
+
+    }else{        
+        return NextResponse.json({message : "You do not have the required privilege to add a product"} , {status : 403})
     }
-
 }
 
-export async function DELETE(request : NextRequest) {
+export async function DELETE(request : NextRequest){
 
-    const isHasPrivilege = await isPrivileged(request, "products:delete");
+    const hasPrivilege = await isPrivileged(request , "products:delete")
 
-    if (!isHasPrivilege) {
-        return NextResponse.json({ message: "You do not have the privilege to delete products." }, { status: 403 });
+    if(!hasPrivilege){
+        return NextResponse.json({message : "You do not have the required privilege to delete a product"} , {status : 403})
     }
 
-    const id = request.nextUrl.searchParams.get("id");
+    const id = request.nextUrl.searchParams.get("id")
 
-    if (id == null || id === "") {
-        return NextResponse.json({ message: "Product ID is required for deletion." }, { status: 400 });
+    if(id == null){
+        return NextResponse.json({message : "Product id is required"} , {status : 400})
     }
-
-    try {
+    try{    
         const existingProduct = await prisma.product.findUnique({
-            where: {
-                id: id 
+            where : {
+                id : id
             }
-        });
+        })
 
-        if (existingProduct == null) {
-            return NextResponse.json({ message: "Product not found." }, { status: 404 });
+        if(existingProduct == null){
+            return NextResponse.json({message : "Product not found"} , {status : 404})
         }
 
         await prisma.product.update(
             {
-                where: {
-                    id: id
+                where : {
+                    id : id
                 },
-                data: {
-                    status: ProductStatus.DELETED
+                data : {
+                    status : ProductStatus.DELETED
                 }
             }
-        );
+        )
 
         return NextResponse.json(
-            { message: "Product deleted successfully." }, 
-            { status: 200 }
-        );
-        
-    } catch (error) {
+            {
+                message : "Product deleted successfully"
+            },
+            {
+                status : 200
+            }
+        )
+    }catch(error){
         return NextResponse.json(
-            { message: "internal server error" }, 
-            { status: 500 }
-        );
+            {
+                message : "Internal server error"
+            },
+            {
+                status : 500
+            }
+        )
     }
 }
 
-export async function PUT(request : NextRequest) {
+export async function PUT(request : NextRequest){
 
-    const isHasPrivilege = await isPrivileged(request, "products:update");
+    const hasPrivilege = await isPrivileged(request , "products:edit")
 
-    if (!isHasPrivilege) {
-        return NextResponse.json({ message: "You do not have the privilege to update products." }, { status: 403 });
+    if(!hasPrivilege){
+        return NextResponse.json({message : "You do not have the required privilege to update a product"} , {status : 403})
     }
 
-    const id = request.nextUrl.searchParams.get("id");
+    const id = request.nextUrl.searchParams.get("id")
 
-    if (id == null || id === "") {
-        return NextResponse.json({ message: "Product ID is required for update." }, { status: 400 });
+    if(id == null){
+        return NextResponse.json({message : "Product id is required"} , {status : 400})
     }
 
-    try {
-        const body = await request.json();
-        const parsedBody = productUpdateRequestSchema.parse(body);
+    try{
+
+        const body = await request.json()
+
+        const  parsedBody = ProductUpdateRequestSchema.parse(body)
 
         const existingProduct = await prisma.product.findUnique({
-            where: {
-                id: id 
+            where : {
+                id : id
             }
-        });
+        })
 
-        if (existingProduct == null) {
-            return NextResponse.json({ message: "Product not found." }, { status: 404 });
+        if(existingProduct == null){
+            return NextResponse.json({message : "Product not found"} , {status : 404})
         }
 
         if(existingProduct.status == ProductStatus.DELETED){
-            return NextResponse.json({ message: "Product has been deleted." }, { status: 404 });
+            return NextResponse.json({message : "Product not found"} , {status : 400})
         }
 
         await prisma.product.update(
             {
-                where: {
-                    id: id
+                where : {
+                    id : id
                 },
-                data: {
-                    sku: parsedBody.sku || existingProduct.sku,
-                    name: parsedBody.name || existingProduct.name,
-                    altNames: parsedBody.altNames || existingProduct.altNames,
-                    description: parsedBody.description || existingProduct.description,
-                    stock: parsedBody.stock || existingProduct.stock,
-                    status: parsedBody.status || existingProduct.status,
-                    price: parsedBody.price || existingProduct.price,
-                    comparePrice: parsedBody.comparePrice || existingProduct.comparePrice,
-                    brand: parsedBody.brand || existingProduct.brand,
-                    model: parsedBody.model || existingProduct.model,
+                data : {
+                    sku : parsedBody.sku || existingProduct.sku,
+                    name : parsedBody.name || existingProduct.name,
+                    altNames : parsedBody.altNames || existingProduct.altNames,
+                    description : parsedBody.description || existingProduct.description,
+                    stock : parsedBody.stock || existingProduct.stock,
+                    status : parsedBody.status || existingProduct.status,
+                    price : parsedBody.price || existingProduct.price,
+                    compareAt : parsedBody.compareAt || existingProduct.compareAt,
+                    brand : parsedBody.brand || existingProduct.brand,
+                    model : parsedBody.model || existingProduct.model
                 }
             }
-        );
+        )
+
+        
 
         if(parsedBody.media != null && parsedBody.media.length > 0){
 
-            const parseMediaArray = MediaArraySchema.parse(parsedBody.media);
-
+            const parsedMediaArray = MediaArraySchema.parse(parsedBody.media)
+            
             await prisma.media.deleteMany({
-                where: {
+                where : {
                     productId : id
-                },
-            });
+                }
+            })
 
             await prisma.product.update({
-                where: {
-                    id: id
+                where : {
+                    id : id
                 },
-                data: {
-                    media: {
-                        create: parseMediaArray
+                data : {
+                    media : {
+                        create : parsedMediaArray
                     }
                 }
-            });
+            })
+
         }
 
         return NextResponse.json(
-            { message: "Product updated successfully." }, 
-            { status: 200 }
-        );
-        
-    } catch (error) {
+            {
+                message : "Product updated successfully"
+            },
+            {
+                status : 200
+            }
+        )
 
-        if (error instanceof z.ZodError) {
+    }catch(error){
+
+        if(error instanceof z.ZodError){
             return NextResponse.json(
-                { message: error.issues[0].message ?? "Invalid input" }, 
-                { status: 400 }
-            );
+                {
+                    message : error.issues[0]?.message ?? "Invalid input",
+                },
+                {
+                    status : 400
+                }
+            )
         }
 
+        console.error(error)
+
         return NextResponse.json(
-            { message: "internal server error" }, 
-            { status: 500 }
-        );
+            {
+                message : "Internal server error"
+            },
+            {
+                status : 500
+            }
+        )
     }
+
 }
+
+
+
+
+
