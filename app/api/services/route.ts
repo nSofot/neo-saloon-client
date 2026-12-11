@@ -196,7 +196,7 @@ export async function DELETE(request : NextRequest) {
                 message : "Service deleted successfully"
             }
         )
-        
+
 
     }catch(error){
 
@@ -210,7 +210,5 @@ export async function DELETE(request : NextRequest) {
                 }
             )
         }
-    }
-
-
+    }  
 }

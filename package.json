@@ -1,5 +1,5 @@
 {
-  "name": "neo-saloon-client",
+  "name": "leo-saloon-client",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,9 +10,10 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
+    "@supabase/supabase-js": "^2.120.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
-    "jose": "^6.2.12",
+    "jose": "^6.2.10",
     "next": "16.3.1",
     "pg": "^8.23.0",
     "react": "19.2.8",
@@ -22,7 +23,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/pg": "^8.23.1",
+    "@types/pg": "^8.21.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "prisma": "^7.9.1",

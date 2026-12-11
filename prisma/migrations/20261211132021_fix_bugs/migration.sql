@@ -1,10 +1,12 @@
-/*
-  Warnings:
+-- CreateEnum
+CREATE TYPE "ProductStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'DELETED');
 
-  - You are about to drop the column `comparePrice` on the `Product` table. All the data in the column will be lost.
-  - Made the column `profileImage` on table `User` required. This step will fail if there are existing NULL values in that column.
+-- CreateEnum
+CREATE TYPE "MediaType" AS ENUM ('IMAGE', 'VIDEO', 'PDF');
 
-*/
+-- CreateEnum
+CREATE TYPE "MediaLocation" AS ENUM ('S3', 'SUPABASE');
+
 -- CreateEnum
 CREATE TYPE "OrderDeliveryStatus" AS ENUM ('PENDING', 'DELIVERED', 'CANCELLED', 'RETURNED');
 
@@ -18,7 +20,7 @@ CREATE TYPE "PaymentMethod" AS ENUM ('CARD', 'BANK_TRANSFER', 'CASH_ON_DELIVERY'
 CREATE TYPE "ServiceCategory" AS ENUM ('HAIR', 'NAILS', 'SKIN', 'MASSAGE', 'MALE', 'FEMALE', 'WEDDING');
 
 -- CreateEnum
-CREATE TYPE "ServiceStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'DISCONTINUED');
+CREATE TYPE "ServiceStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'DELETED');
 
 -- CreateEnum
 CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'CANCELLED', 'COMPLETED', 'NO_SHOW');
@@ -29,21 +31,53 @@ CREATE TYPE "LeaveStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED
 -- CreateEnum
 CREATE TYPE "OTPType" AS ENUM ('FORGET_PASSWORD', 'EMAIL_VERIFICATION', 'ORDER_CONFIRMATION');
 
--- DropForeignKey
-ALTER TABLE "Media" DROP CONSTRAINT "Media_productId_fkey";
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "phone" TEXT,
+    "firstName" TEXT NOT NULL,
+    "lastName" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "role" TEXT NOT NULL DEFAULT 'CUSTOMER',
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lastLogin" TIMESTAMP(3),
+    "privileges" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "profileImage" TEXT NOT NULL DEFAULT '/images/default-profile.png',
 
--- AlterTable
-ALTER TABLE "Media" ADD COLUMN     "serviceId" TEXT,
-ADD COLUMN     "variantId" TEXT,
-ALTER COLUMN "productId" DROP NOT NULL;
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
 
--- AlterTable
-ALTER TABLE "Product" DROP COLUMN "comparePrice",
-ADD COLUMN     "compareAt" DOUBLE PRECISION;
+-- CreateTable
+CREATE TABLE "Product" (
+    "id" TEXT NOT NULL,
+    "sku" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "altNames" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "description" TEXT NOT NULL,
+    "stock" INTEGER NOT NULL DEFAULT 0,
+    "status" "ProductStatus" NOT NULL DEFAULT 'ACTIVE',
+    "price" DOUBLE PRECISION NOT NULL,
+    "compareAt" DOUBLE PRECISION,
+    "brand" TEXT,
+    "model" TEXT,
 
--- AlterTable
-ALTER TABLE "User" ADD COLUMN     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-ALTER COLUMN "profileImage" SET NOT NULL;
+    CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Media" (
+    "id" TEXT NOT NULL,
+    "url" TEXT NOT NULL,
+    "location" "MediaLocation" NOT NULL DEFAULT 'SUPABASE',
+    "type" "MediaType" NOT NULL,
+    "productId" TEXT,
+    "serviceId" TEXT,
+    "variantId" TEXT,
+
+    CONSTRAINT "Media_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "Order" (
@@ -224,6 +258,15 @@ CREATE TABLE "CartItem" (
 
     CONSTRAINT "CartItem_pkey" PRIMARY KEY ("id")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Product_sku_key" ON "Product"("sku");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Payment_number_key" ON "Payment"("number");
